@@ -43,10 +43,12 @@ async function loadSettings() {
   $("#connection-status").textContent = settings.hasApiKey && settings.baseUrl ? "API 已就绪" : "等待配置";
   return settings;
 }
+async function checkForUpdate() { try { const response = await fetch("/api/version"); const version = await response.json(); const trigger = $("#update-trigger"); if (version.updateAvailable) { trigger.textContent = `发现 v${version.latest.version} 更新`; trigger.dataset.url = version.releaseUrl; trigger.classList.remove("hidden"); } else { $("#connection-status").title = `当前版本 v${version.current.version}`; } } catch { /* Offline use should remain silent. */ } }
 document.querySelectorAll(".mode-option").forEach((button) => button.addEventListener("click", () => setMode(button.dataset.mode)));
 uploadInput.addEventListener("change", () => { const additions = [...uploadInput.files]; if (referenceImages.length + additions.length > 4) return showError($("#form-error"), "一次最多上传 4 张参考图。"); if (additions.length) { referenceImages.push(...additions); showError($("#form-error"), ""); renderPreview(); } uploadInput.value = ""; });
 $("#upload-preview").addEventListener("click", (event) => { const button = event.target.closest("button"); if (!button) return; if (button.classList.contains("add-reference")) return uploadInput.click(); if (button.classList.contains("remove-reference")) { referenceImages.splice(Number(button.dataset.index), 1); referenceImages.length ? renderPreview() : clearPreview(); } });
 $("#open-settings").addEventListener("click", () => { if (isDirectFile) return showError($("#form-error"), "请通过 start-xiaozhi-image-studio.bat 打开工作台，才能读取和保存本机配置。"); settingsDialog.showModal(); });
+$("#update-trigger").addEventListener("click", () => window.open($("#update-trigger").dataset.url, "_blank", "noopener"));
 $("#close-settings").addEventListener("click", () => settingsDialog.close());
 $("#new-profile").addEventListener("click", () => { settingsForm.reset(); settingsForm.elements.configId.value = ""; settingsForm.elements.name.value = "新的 API 配置"; settingsForm.elements.model.value = "gpt-image-2"; settingsForm.elements.timeout.value = "600"; $("#key-hint").textContent = "请填写新配置的 API Key。"; showError($("#settings-error"), ""); });
 profileSelect.addEventListener("change", async () => { const response = await fetch("/api/settings/activate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ configId: profileSelect.value }) }); const data = await response.json(); if (!response.ok) return showError($("#settings-error"), data.error); await loadSettings(); });
@@ -64,4 +66,5 @@ if (isDirectFile) {
 } else {
   loadSettings();
   loadHistory();
+  checkForUpdate();
 }
