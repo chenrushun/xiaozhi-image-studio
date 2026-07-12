@@ -1,0 +1,8 @@
+.env
+api-configs.json
+node_modules/
+
+input/*
+!input/.gitkeep
+output/*
+!output/.gitkeep

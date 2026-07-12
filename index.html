@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小智 生图工作台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,600;1,600&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="grain"></div>
+  <div class="shell app-shell">
+    <nav><div class="brand"><span class="mark"></span>小智 生图工作台</div><span class="nav-meta" id="connection-status">等待配置</span><button class="settings-trigger" id="open-settings">API 配置 <span>↗</span></button></nav>
+    <main class="app-main">
+      <section class="app-heading"><div><div class="eyebrow">PRIVATE IMAGE STUDIO</div><h1>把想象，<em>变成一张图。</em></h1></div><p>由你自己的 API 驱动。密钥只保存在这台电脑上。</p></section>
+      <section class="generator-layout">
+        <form class="glass-panel compose-panel" id="generate-form">
+          <div class="panel-head"><span class="panel-kicker">创作输入</span><span id="mode-label">TEXT TO IMAGE</span></div>
+          <label class="prompt-label" for="prompt">描述你想看见的画面</label>
+          <textarea id="prompt" name="prompt" required maxlength="4000" placeholder="例如：薄雾里的未来主义玻璃温室，晨光穿过植物与金属结构，静谧、细节丰富"></textarea>
+          <div class="mode-switch" role="group" aria-label="生成模式"><button type="button" class="mode-option active" data-mode="text">文生图</button><button type="button" class="mode-option" data-mode="image">图生图</button></div>
+          <div class="upload-zone hidden" id="upload-zone"><input id="reference-image" type="file" accept="image/png,image/jpeg,image/webp" multiple /><label for="reference-image"><b>＋</b><span>拖入或选择参考图</span><small>最多 4 张 · PNG、JPG、WebP · 单张最大 20 MB</small></label><div class="upload-preview hidden" id="upload-preview"></div></div>
+          <fieldset><legend>画面比例</legend><div class="ratio-grid"><label><input type="radio" name="aspectRatio" value="1:1" checked /><span>1:1</span></label><label><input type="radio" name="aspectRatio" value="3:4" /><span>3:4</span></label><label><input type="radio" name="aspectRatio" value="4:3" /><span>4:3</span></label><label><input type="radio" name="aspectRatio" value="16:9" /><span>16:9</span></label><label><input type="radio" name="aspectRatio" value="9:16" /><span>9:16</span></label></div></fieldset>
+          <p class="form-error hidden" id="form-error"></p><button class="generate-button" type="submit"><span>生成图像</span><b>↗</b></button>
+        </form>
+        <section class="glass-panel result-panel"><div class="panel-head"><span class="panel-kicker">本次生成</span><span id="result-status">READY</span></div><div class="result-stage" id="result-stage"><div class="result-empty"><span class="orbit"></span><p>你的画面将在这里显现</p></div></div><div class="result-actions hidden" id="result-actions"><a id="download-result" download>下载原图 ↓</a></div></section>
+      </section>
+      <section class="history-section"><div class="section-title"><div><span class="eyebrow">RECENT OUTPUTS</span><h2>最近生成</h2></div><button id="clear-history" class="text-button">清空历史</button></div><div class="history-grid" id="history-grid"><p class="history-empty">还没有留下作品。</p></div></section>
+    </main>
+  </div>
+  <dialog id="settings-dialog"><form class="settings-card" id="settings-form" method="dialog"><div class="settings-title"><div><span class="eyebrow">LOCAL CONFIGURATION</span><h2>API 配置</h2></div><button type="button" class="close-button" id="close-settings" aria-label="关闭">×</button></div><div class="profile-row"><select id="profile-select" aria-label="选择 API 配置"></select><button type="button" id="new-profile" title="新建 API 配置">＋</button></div><input type="hidden" name="configId" /><p class="settings-note">每个配置档案独立保存于项目文件夹，不会随作品保存。</p><label>配置名称<input name="name" value="我的图像服务" maxlength="60" /></label><label>服务商类型<select name="provider"><option value="openai-compatible">OpenAI 兼容接口</option></select></label><label>Base URL<input name="baseUrl" type="url" placeholder="https://example.com/v1" required /></label><label>API Key<div class="secret-input"><input name="apiKey" type="password" placeholder="sk-..." autocomplete="off" /><button type="button" id="toggle-key" title="显示密钥">◉</button></div><small id="key-hint"></small></label><label>API 接口<select name="apiMode"><option value="images">Images API (/v1/images)</option></select></label><label>模型 ID<input name="model" value="gpt-image-2" required /></label><label>请求超时（秒）<input name="timeout" type="number" min="30" max="1200" value="600" required /></label><p class="form-error hidden" id="settings-error"></p><div class="settings-actions"><button type="button" class="secondary-button" id="test-settings">测试连接</button><button type="submit" class="generate-button">保存配置</button></div></form></dialog>
+  <dialog class="image-dialog" id="image-dialog"><button type="button" class="close-button" id="close-image-preview" aria-label="关闭预览">×</button><img id="full-image-preview" alt="生成图像全图预览" /><div><a id="download-preview" download>下载原图 ↓</a></div></dialog>
+  <script src="script.js"></script>
+</body>
+</html>
